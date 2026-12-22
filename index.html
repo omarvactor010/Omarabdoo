@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام المستوردين — أفريكانو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== شاشة الدخول ===================== -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">🏭</div>
+    <h1>نظام المستوردين</h1>
+    <p>AFRICANO — SUPPLIERS SYSTEM</p>
+    <div class="login-field">
+      <input type="password" id="pwInput" placeholder="كلمة السر" onkeypress="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">دخول →</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="dev-credit">تطوير: عمر عبده — Omar Abdo</div>
+  </div>
+</div>
+
+<!-- ===================== التطبيق ===================== -->
+<div id="app">
+  <!-- غطاء خلفي للقائمة على الجوال -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🏭</div>
+      <div>
+        <h2>نظام المستوردين</h2>
+        <p>AFRICANO</p>
+      </div>
+    </div>
+    <div class="nav-section">القائمة الرئيسية</div>
+    <div class="nav-item active" onclick="go('dashboard', event)"><span class="icon">📊</span> لوحة التحكم</div>
+    <div class="nav-item" onclick="go('suppliers', event)"><span class="icon">🏭</span> المستوردين</div>
+    <div class="nav-section">العمليات</div>
+    <div class="nav-item" onclick="go('deliveries', event)"><span class="icon">📦</span> تسليم شغل</div>
+    <div class="nav-item" onclick="go('deposits', event)"><span class="icon">💵</span> عربون شغل</div>
+    <div class="nav-item" onclick="go('olddebt', event)"><span class="icon">💰</span> سداد المديونية القديمة</div>
+    <div class="nav-section">التقارير</div>
+    <div class="nav-item" onclick="go('accounts', event)"><span class="icon">💳</span> كشف حساب</div>
+    <div class="nav-section">النظام</div>
+    <div class="nav-item" onclick="go('backup', event)"><span class="icon">💾</span> نسخ احتياطي</div>
+    <div class="sidebar-footer">
+      <button class="action-btn" onclick="toggleTheme()" title="الثيم">🌓</button>
+      <button class="action-btn logout-btn" onclick="logout()">🚪 خروج</button>
+    </div>
+  </aside>
+
+  <!-- المحتوى -->
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn" onclick="toggleSidebar()" title="القائمة">☰</button>
+      <h1>🏭 نظام المستوردين — أفريكانو</h1>
+    </div>
+
+    <!-- ===================== لوحة التحكم ===================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpis" id="dashKpis"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔔 تنبيهات المديونيات</div></div>
+        <div id="dashAlerts"></div>
+      </div>
+    </div>
+
+    <!-- ===================== المستوردين ===================== -->
+    <div class="page" id="page-suppliers">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ تسجيل مستورد جديد</div></div>
+        <div class="form-row">
+          <div><label>اسم المستورد *</label><input id="supName" placeholder="الاسم"></div>
+          <div><label>رقم الهاتف</label><input id="supPhone" placeholder="الهاتف"></div>
+        </div>
+        <div class="form-row">
+          <div><label>العنوان</label><input id="supAddress" placeholder="العنوان"></div>
+          <div><label>ملاحظات</label><input id="supNote" placeholder="ملاحظات"></div>
+        </div>
+        <div class="form-row">
+          <div><label>💰 مديونية قديمة</label><input type="number" id="supOldDebt" value="0"></div>
+        </div>
+        <button class="btn" onclick="addSupplier()">➕ إضافة مستورد</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏭 قائمة المستوردين</div>
+          <input id="supSearch" placeholder="🔍 بحث" style="width:auto;margin:0" oninput="renderSuppliers()">
+        </div>
+        <div id="suppliersBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================== تسليم شغل ===================== -->
+    <div class="page" id="page-deliveries">
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ تسجيل تسليم شغل</div></div>
+        <div class="form-row">
+          <div><label>المستورد *</label><select id="delSupplier"></select></div>
+          <div><label>اسم الشغل *</label><input id="delName" placeholder="اسم الشغل"></div>
+        </div>
+        <div class="form-row">
+          <div><label>العدد *</label><input type="number" id="delQty" oninput="updateDelPreview()"></div>
+          <div><label>سعر القطعة *</label><input type="number" id="delPrice" oninput="updateDelPreview()"></div>
+        </div>
+        <div id="delTotalPreview" class="total-preview">الإجمالي: 0 ج</div>
+        <div class="form-row">
+          <div><label>التاريخ</label><input type="date" id="delDate"></div>
+          <div><label>ملاحظات</label><input id="delNote" placeholder="ملاحظات"></div>
+        </div>
+        <button class="btn" onclick="addDelivery()">➕ تسجيل التسليم</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 سجل التسليمات</div>
+          <select id="delFilter" onchange="renderDeliveries()" style="width:auto;margin:0">
+            <option value="all">كل المستوردين</option>
+          </select>
+        </div>
+        <div id="deliveriesBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================== عربون شغل ===================== -->
+    <div class="page" id="page-deposits">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💵 تسجيل عربون شغل</div></div>
+        <div class="form-row">
+          <div><label>المستورد *</label><select id="depSupplier"></select></div>
+          <div><label>المبلغ *</label><input type="number" id="depAmount" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div><label>التاريخ</label><input type="date" id="depDate"></div>
+          <div><label>ملاحظات</label><input id="depNote" placeholder="ملاحظات"></div>
+        </div>
+        <button class="btn" onclick="addDeposit()">➕ تسجيل العربون</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 سجل العربونات</div>
+          <select id="depFilter" onchange="renderDeposits()" style="width:auto;margin:0">
+            <option value="all">كل المستوردين</option>
+          </select>
+        </div>
+        <div id="depositsBody"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn warning" onclick="clearAllDepositNotes()">🧹 مسح كل الملاحظات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== سداد المديونية القديمة ===================== -->
+    <div class="page" id="page-olddebt">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💰 تسجيل سداد مديونية قديمة</div></div>
+        <div class="form-row">
+          <div><label>المستورد *</label><select id="oldSupplier" onchange="updateOldDebtInfo()"></select></div>
+          <div><label>المبلغ المدفوع *</label><input type="number" id="oldAmount" placeholder="0" oninput="updateOldDebtPreview()"></div>
+        </div>
+        <div id="oldDebtInfo" style="display:none;padding:10px;background:var(--bg-alt);border-radius:var(--radius-sm);margin-bottom:10px;font-size:12px"></div>
+        <div class="form-row">
+          <div><label>التاريخ</label><input type="date" id="oldDate"></div>
+          <div><label>ملاحظات</label><input id="oldNote" placeholder="ملاحظات"></div>
+        </div>
+        <button class="btn" onclick="addOldDebtPayment()">➕ تسجيل السداد</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 سجل سداد المديونيات القديمة</div>
+          <select id="oldFilter" onchange="renderOldDebtPayments()" style="width:auto;margin:0">
+            <option value="all">كل المستوردين</option>
+          </select>
+        </div>
+        <div id="oldDebtsBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================== كشف حساب ===================== -->
+    <div class="page" id="page-accounts">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💳 كشف حساب مستورد</div></div>
+        <div class="form-row">
+          <div><label>المستورد</label><select id="accSupplier" onchange="renderAccount()"></select></div>
+          <div><label>من تاريخ</label><input type="date" id="accFrom" onchange="renderAccount()"></div>
+          <div><label>إلى تاريخ</label><input type="date" id="accTo" onchange="renderAccount()"></div>
+        </div>
+      </div>
+      <div id="accBody"></div>
+    </div>
+
+    <!-- ===================== نسخ احتياطي ===================== -->
+    <div class="page" id="page-backup">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💾 النسخ الاحتياطي</div></div>
+        <button class="btn" onclick="backupData()">📥 تحميل نسخة احتياطية</button>
+        <label style="margin-top:14px">استرجاع من ملف</label>
+        <input type="file" accept=".json" onchange="restoreData(event)">
+        <button class="btn danger" onclick="wipeAll()" style="margin-top:14px">🗑️ حذف كل البيانات</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔄 النسخ التلقائي (آخر 20)</div>
+          <button class="btn info sm" onclick="renderBackupsList()">🔄 تحديث</button>
+        </div>
+        <div id="backupsList"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal تأكيد -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modalTitle"></h3></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn danger" onclick="modalConfirm()">تأكيد</button>
+      <button class="btn" onclick="modalClose()" style="background:var(--text-muted)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal تعديل -->
+<div class="modal-bg" id="editModalBg">
+  <div class="modal">
+    <div class="modal-header"><h3 id="editModalTitle"></h3></div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveEdit()">💾 حفظ</button>
+      <button class="btn" onclick="closeEditModal()" style="background:var(--text-muted)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
